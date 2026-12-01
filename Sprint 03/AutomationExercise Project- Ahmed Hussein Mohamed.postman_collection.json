@@ -1,0 +1,656 @@
+{
+  "info": {
+    "_postman_id": "21071033-f273-4851-b1b3-c5cbbcd90001",
+    "name": "AutomationExercise Project- Ahmed Hussein Mohamed",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "29548787"
+  },
+  "item": [
+    {
+      "name": "01 - Products",
+      "item": [
+        {
+          "name": "GET All Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\r\n// Test 1: Validate HTTP status code\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\n// Test 2: Validate response time\r\npm.test(\"Response time is below 3000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(3000);\r\n});\r\n\r\n// Test 3: Validate response structure\r\npm.test(\"Products response has valid structure\", function () {\r\n    const jsonData = pm.response.json();\r\n\r\n    pm.expect(jsonData).to.have.property(\"responseCode\", 200);\r\n    pm.expect(jsonData.products).to.be.an(\"array\");\r\n    pm.expect(jsonData.products.length).to.be.above(0);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productsList"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST To All Products List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status code is 405\", function () {\r\n    pm.response.to.have.status(405);\r\n});\r\n\r\npm.test(\"Application responseCode is 405\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(405);\r\n});\r\n\r\npm.test(\"Unsupported method message is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.eql(\r\n        \"This request method is not supported.\"\r\n    );\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productsList"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST To Search Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\n// 2. Validate provisional response time benchmark\r\npm.test(\"Response time is below 3000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(3000);\r\n});\r\n\r\n// 3. Validate JSON structure and search relevance\r\npm.test(\"Search response has valid structure and matching products\", function () {\r\n    const jsonData = pm.response.json();\r\n\r\n    pm.expect(jsonData.responseCode).to.eql(200);\r\n    pm.expect(jsonData.products).to.be.an(\"array\").that.is.not.empty;\r\n\r\n    jsonData.products.forEach(function (product) {\r\n        // Verify core fields exist with expected types\r\n        pm.expect(product.id).to.be.a(\"number\");\r\n        pm.expect(product.name).to.be.a(\"string\");\r\n        pm.expect(product.price).to.be.a(\"string\");\r\n        pm.expect(product.brand).to.be.a(\"string\");\r\n        pm.expect(product.category).to.be.an(\"object\");\r\n        pm.expect(product.category.category).to.be.a(\"string\");\r\n\r\n        // Verify search term 'top' appears in either product name or category (case-insensitive)\r\n        const nameMatch = product.name.toLowerCase().includes(\"top\");\r\n        const categoryMatch = product.category.category.toLowerCase().includes(\"top\");\r\n        pm.expect(nameMatch || categoryMatch, `Product ID ${product.id} (${product.name}) did not match 'top'`).to.be.true;\r\n    });\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "top"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "searchProduct"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST To Search Product Without Parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code (expected 400 per documentation)\r\npm.test(\"HTTP status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\n// 2. Validate application-level responseCode inside JSON\r\npm.test(\"Application responseCode is 400\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(400);\r\n});\r\n\r\n// 3. Validate documented error message\r\npm.test(\"Missing parameter error message is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.eql(\"Bad request, search_product parameter is missing in POST request.\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "searchProduct"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Brands",
+      "item": [
+        {
+          "name": "Get All Brands List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Test 1: Validate HTTP status\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\n// Test 2: Validate response time\r\npm.test(\"Response time is below 3000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(3000);\r\n});\r\n\r\n// Test 3: Validate brands response structure\r\npm.test(\"Brands response has valid structure\", function () {\r\n    const jsonData = pm.response.json();\r\n\r\n    pm.expect(jsonData).to.have.property(\"responseCode\", 200);\r\n    pm.expect(jsonData.brands).to.be.an(\"array\");\r\n    pm.expect(jsonData.brands.length).to.be.above(0);\r\n\r\n    jsonData.brands.forEach(function (brand) {\r\n        pm.expect(brand).to.have.property(\"id\");\r\n        pm.expect(brand.id).to.be.a(\"number\");\r\n\r\n        pm.expect(brand).to.have.property(\"brand\");\r\n        pm.expect(brand.brand).to.be.a(\"string\");\r\n    });\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brandsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brandsList"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT To All Brands List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status code is 405\", function () {\r\n    pm.response.to.have.status(405);\r\n});\r\n\r\npm.test(\"Application responseCode is 405\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(405);\r\n});\r\n\r\npm.test(\"Unsupported method message is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.eql(\r\n        \"This request method is not supported.\"\r\n    );\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brandsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brandsList"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Authentication (Negative & Method Checks)",
+      "item": [
+        {
+          "name": "POST To Verify Login without email parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code (expected 400 per documentation)\r\npm.test(\"HTTP status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\n// 2. Validate application-level responseCode inside JSON\r\npm.test(\"Application responseCode is 400\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(400);\r\n});\r\n\r\n// 3. Validate documented error message\r\npm.test(\"Missing credential error message is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.eql(\"Bad request, email or password parameter is missing in POST request.\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "",
+                  "value": ""
+                },
+                {
+                  "key": "password",
+                  "value": "TestPass@1234"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE To Verify Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code (expected 405 per documentation)\r\npm.test(\"HTTP status code is 405\", function () {\r\n    pm.response.to.have.status(405);\r\n});\r\n\r\n// 2. Validate application-level responseCode inside JSON\r\npm.test(\"Application responseCode is 405\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(405);\r\n});\r\n\r\n// 3. Validate documented error message\r\npm.test(\"Unsupported method message is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.eql(\"This request method is not supported.\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST To Verify Login with invalid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code (expected 404 per documentation)\r\npm.test(\"HTTP status code is 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\n// 2. Validate application-level responseCode inside JSON\r\npm.test(\"Application responseCode is 404\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(404);\r\n});\r\n\r\n// 3. Validate documented error message\r\npm.test(\"User not found message is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.eql(\"User not found!\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "nonexistent.qa.user2026@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "WrongPass@9999"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - User Account Lifecycle (E2E Flow)",
+      "item": [
+        {
+          "name": "POST To Create/Register User Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code (expected 201 per documentation)\r\npm.test(\"HTTP status code is 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\n// 2. Validate application-level responseCode inside JSON\r\npm.test(\"Application responseCode is 201\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(201);\r\n});\r\n\r\n// 3. Validate documented confirmation message\r\npm.test(\"User created message is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.eql(\"User created!\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA Test User"
+                },
+                {
+                  "key": "email",
+                  "value": "qa1.test.ahmed2026@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "TestPass@1234"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "06"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1998"
+                },
+                {
+                  "key": "firstname",
+                  "value": "QA"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester"
+                },
+                {
+                  "key": "company",
+                  "value": "QA Practice Lab"
+                },
+                {
+                  "key": "address1",
+                  "value": "123 Test Street"
+                },
+                {
+                  "key": "address2",
+                  "value": "Suite 100"
+                },
+                {
+                  "key": "country",
+                  "value": "United States"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "10001"
+                },
+                {
+                  "key": "state",
+                  "value": "New York"
+                },
+                {
+                  "key": "city",
+                  "value": "New York"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "01000000000"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/createAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST To Verify Login with valid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\n// 2. Validate provisional response time benchmark\r\npm.test(\"Response time is below 3000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(3000);\r\n});\r\n\r\n// 3. Validate application-level responseCode and confirmation message\r\npm.test(\"Valid login response is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(200);\r\n    pm.expect(jsonData.message).to.eql(\"User exists!\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "qa1.test.ahmed2026@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "TestPass@1234"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET user account detail by email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\n// 2. Validate provisional response time benchmark\r\npm.test(\"Response time is below 3000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(3000);\r\n});\r\n\r\n// 3. Validate user object structure and matching email\r\npm.test(\"User detail response has valid structure and matching email\", function () {\r\n    const jsonData = pm.response.json();\r\n\r\n    pm.expect(jsonData.responseCode).to.eql(200);\r\n    pm.expect(jsonData.user).to.be.an(\"object\");\r\n    pm.expect(jsonData.user.id).to.be.a(\"number\");\r\n    pm.expect(jsonData.user.name).to.eql(\"QA Test User\");\r\n    pm.expect(jsonData.user.email).to.eql(\"qa1.test.ahmed2026@example.com\");\r\n    pm.expect(jsonData.user.first_name).to.eql(\"QA\");\r\n    pm.expect(jsonData.user.last_name).to.eql(\"Tester\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email=qa1.test.ahmed2026@example.com",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "qa1.test.ahmed2026@example.com"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT To Update User Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\n// 2. Validate provisional response time benchmark\r\npm.test(\"Response time is below 3000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(3000);\r\n});\r\n\r\n// 3. Validate application-level responseCode and confirmation message\r\npm.test(\"User updated response is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(200);\r\n    pm.expect(jsonData.message).to.eql(\"User updated!\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA Test User"
+                },
+                {
+                  "key": "email",
+                  "value": "qa1.test.ahmed2026@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "TestPass@1234"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "06"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1998"
+                },
+                {
+                  "key": "firstname",
+                  "value": "QA"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester"
+                },
+                {
+                  "key": "company",
+                  "value": "Updated QA Lab"
+                },
+                {
+                  "key": "address1",
+                  "value": "456 Updated Avenue"
+                },
+                {
+                  "key": "address2",
+                  "value": "Floor 2"
+                },
+                {
+                  "key": "country",
+                  "value": "United States"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "90001"
+                },
+                {
+                  "key": "state",
+                  "value": "California"
+                },
+                {
+                  "key": "city",
+                  "value": "Los Angeles"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "01000000000"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/updateAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "updateAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE To Delete User Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\n// 2. Validate provisional response time benchmark\r\npm.test(\"Response time is below 3000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(3000);\r\n});\r\n\r\n// 3. Validate application-level responseCode and deletion confirmation message\r\npm.test(\"Account deleted response is correct\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData.responseCode).to.eql(200);\r\n    pm.expect(jsonData.message).to.eql(\"Account deleted!\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "email",
+                  "value": "qa1.test.ahmed2026@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "TestPass@1234",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount?email=qa1.test.ahmed2026@example.com&password=TestPass@1234",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "qa1.test.ahmed2026@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "TestPass@1234"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
